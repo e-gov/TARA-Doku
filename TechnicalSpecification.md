@@ -4,7 +4,7 @@ permalink: TechnicalSpecification
 
 # Technical specification
 {: .no_toc}
-v 1.21, 03.09.2025
+v 1.22, 23.11.2026
 
 - TOC
 {:toc}
@@ -592,11 +592,8 @@ The trust anchor for the TLS connection in the client application must be set to
 * [DigiCert Global Root G2](https://cacerts.digicert.com/DigiCertGlobalRootG2.crt.pem);
 * [GlobalSign R4](https://pki.goog/repo/certs/gsr4.pem);
 * [GTS Root R1](https://pki.goog/repo/certs/gtsr1.pem);
-* [GTS Root R2](https://pki.goog/repo/certs/gtsr2.pem);
 * [GTS Root R3](https://pki.goog/repo/certs/gtsr3.pem);
 * [GTS Root R4](https://pki.goog/repo/certs/gtsr4.pem);
-* [ISRG Root X1](https://letsencrypt.org/certs/isrgrootx1.pem);
-* [ISRG Root X2](https://letsencrypt.org/certs/isrg-root-x2.pem).
 
 It is not advisable to trust certificates from other CAs or the entire operating system's CA certificate store. Web browsers trust many CA certificates, but they use the Certificate Transparency mechanism to mitigate the unauthorized certificate issuance problem. TARA authentication flow is a combination of web browser requests and client application requests, therefore the union of checks from both applies for the authentication flow to completely succeed.
 
@@ -608,27 +605,28 @@ The HTTPS or TLS connection functionality library must perform the following che
 
 Additionally, revocation of all certificates in the chain must be observed in any of the following ways:
 * RIA notifies contact persons of integrators by e-mail about certificate revocation.
-* Client application may check CA's validity confirmation service (OCSP) or revocation list (CRL), but must take into account that RIA is not responsible for the availability of CA's services as an external party. `tara.ria.ee` ja `tara-test.ria.ee` endpoints may, but are not obligated to provide OCSP stapling, or it may change without notice.
+* Client application may check CA's validity confirmation service (OCSP) or revocation list (CRL), but must take into account that RIA is not responsible for the availability of CA's services as an external party. `tara.ria.ee` and `tara-test.ria.ee` endpoints may, but are not obligated to provide OCSP stapling, or it may change without notice.
 
 #### 5.1.2.1 TLS connection parameters
 
 The client application must support the following for establishing TLS connections:
 
-* TLS protocol version 1.2 and/or 1.3;
+* TLS protocol version 1.3;
 * Server Name Indication (SNI) extension;
 * RSA and EC type certificates;
-* the following cipher suites:
-    * for TLS 1.2:
-        * `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`;
-        * `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`;
-        * `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`;
-        * `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`;
-        * `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`;
-        * `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`;
-    * for TLS 1.3:
-        * `TLS_AES_128_GCM_SHA256`;
-        * `TLS_AES_256_GCM_SHA384`;
-        * `TLS_CHACHA20_POLY1305_SHA256`.
+* the following cipher suites for TLS 1.3:
+    * `TLS_AES_128_GCM_SHA256`;
+    * `TLS_AES_256_GCM_SHA384`;
+    * `TLS_CHACHA20_POLY1305_SHA256`.
+
+TLS protocol version 1.2 usage is not recommended by ["Krüptoalgoritmid ning nende tugi teekides ja infosüsteemides" (2026)](https://www.ria.ee/sites/default/files/documents/2026-09/Kruptoalgoritmid-ning-nende-tugi-teekides-infosusteemides-2026.pdf). It is currently still supported with the following cipher suites for TLS 1.2:
+
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`;
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`;
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`;
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`;
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`;
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`;
 
 #### 5.1.3 Verifying the issuer of the certificate
 

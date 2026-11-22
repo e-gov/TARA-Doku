@@ -4,7 +4,7 @@ permalink: TehnilineKirjeldus
 
 # Tehniline kirjeldus
 {: .no_toc}
-v 1.30, 03.09.2025
+v 1.31, 23.11.2026
 
 - TOC
 {:toc}
@@ -608,11 +608,8 @@ Klientrakenduses peab TLS ühenduse usaldusankruks määrama järgmised juursert
 * [DigiCert Global Root G2](https://cacerts.digicert.com/DigiCertGlobalRootG2.crt.pem);
 * [GlobalSign R4](https://pki.goog/repo/certs/gsr4.pem);
 * [GTS Root R1](https://pki.goog/repo/certs/gtsr1.pem);
-* [GTS Root R2](https://pki.goog/repo/certs/gtsr2.pem);
 * [GTS Root R3](https://pki.goog/repo/certs/gtsr3.pem);
-* [GTS Root R4](https://pki.goog/repo/certs/gtsr4.pem);
-* [ISRG Root X1](https://letsencrypt.org/certs/isrgrootx1.pem);
-* [ISRG Root X2](https://letsencrypt.org/certs/isrg-root-x2.pem).
+* [GTS Root R4](https://pki.goog/repo/certs/gtsr4.pem).
 
 Soovitatav ei ole klientrakenduses usaldada teiste CA-de sertifikaate ega tervet operatsioonisüsteemi CA sertifikaatide hoidlat. Veebisirvikud usaldavad paljude CA-de sertifikaate, kuid neil on sertifikaatide volitamata väljastamise probleemi leevendamiseks kasutusel Certificate Transparency mehhanism. TARA autentimisvoog on kombinatsioon veebisirviku poolt ja klientrakenduse poolt tehtavatest päringutest, seega autentimisvoo terviklikuks õnnestumiseks rakendub mõlema poolt sooritatavate kontrollide ühend.
 
@@ -631,21 +628,22 @@ Lisaks tuleb jälgida ahela kõikide sertifikaatide tühistamist mõnel järgnev
 
 Klientrakendus peab TLS ühenduste sooritamiseks toetama:
 
-* TLS protokolli 1.2 ja/või 1.3 versiooni;
+* TLS protokolli 1.3 versiooni;
 * Server Name Indication (SNI) laiendit;
 * RSA ja EC tüüpi sertifikaate;
-* järgmisi šifrikomplekte:
-    * TLS 1.2 puhul:
-        * `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`;
-        * `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`;
-        * `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`;
-        * `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`;
-        * `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`;
-        * `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`;
-    * TLS 1.3 puhul:
-        * `TLS_AES_128_GCM_SHA256`;
-        * `TLS_AES_256_GCM_SHA384`;
-        * `TLS_CHACHA20_POLY1305_SHA256`.
+* järgmisi šifrikomplekte TLS 1.3 puhul:
+    * `TLS_AES_128_GCM_SHA256`;
+    * `TLS_AES_256_GCM_SHA384`;
+    * `TLS_CHACHA20_POLY1305_SHA256`.
+
+TLS protokolli versiooni 1.2 kasutus ei ole soovitatav vastavalt ["Krüptoalgoritmid ning nende tugi teekides ja infosüsteemides" (2026)](https://www.ria.ee/sites/default/files/documents/2026-09/Kruptoalgoritmid-ning-nende-tugi-teekides-infosusteemides-2026.pdf) uuringule. See on praegu jätkuvalt toetatud, kasutades järgmisi šifrikomplekte TLS 1.2 puhul:
+
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`;
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`;
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`;
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`;
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`;
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`;
 
 <a id="513-tõendi-väljaandja-kontrollimine"/>
 #### 6.1.3 Tõendi väljaandja kontrollimine
@@ -904,6 +902,7 @@ Kui klientrakenduse poolel on piiratud väljuvad ühendused TARA-sse IP-aadressi
 
 | Versioon, kuupäev | Muudatus |
 |-----------------|--------------|
+| 1.31, 23.11.2026   | TLS juursertifikaatide nimekirjast eemaldatud GTS Root R2 (https://bugzilla.mozilla.org/show_bug.cgi?id=2019619 kohaselt ei kasutata seda TLS jaoks) ning ISRG Root X1 ja ISRG Root X2 (TARA otspunktides ei hakata kasutama Let's Encrypt sertifikaate). TLS protokolli versioon 1.2 märgitud mittesoovitatavaks. |
 | 1.30, 03.09.2025   | Lisatud identsustõendipäringu piirang klientrakenduse IP-aadresside järgi. |
 | 1.29, 17.02.2025   | Lisatud `client_secret_post` tugi. |
 | 1.28, 15.06.2024   | Eemaldatud autentimispäringu parameeter `locale`, mis pole toetatud pärast 2019. aasta juulit. Identsustõendis `nbf`, `state` ja `at_hash` ei ole standardijärgsed (säilitatakse tagasiühilduvuseks). Lisatud peatükk "10 Keskkonnad", kus on kirjeldatud TARA teenuse IP-aadresside kasutust. Eemaldatud TLS kätluse aegumisaeg, kuna ID-kaardiga autentimiseks on TLS Client Certificate Authentication (TLS-CCA) asendatud Web eID-ga. Lisatud peatükk "5.1.2.1 TLS ühenduse parameetrid". Täpsustatud identsustõendipäringu `Authorization` päises `client_id` ja `client_secret` kodeerimist "application/x-www-form-urlencoded" vormingus. |
